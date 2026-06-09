@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simplus · Campaign Performance 5.5 vs 6.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F4F7; --panel:#FFFFFF; --ink:#15191F; --muted:#6B7480; --faint:#9AA2AC;
+    --line:#E3E7EC; --line2:#EDF0F3;
+    --may:#2E7D8C; --may-soft:#D9EAEE;
+    --jun:#EE5B34; --jun-soft:#FBE1D8;
+    --up:#1E9E6A; --down:#D5443D; --amber:#D9941F;
+    --disp:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--body);
+    font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding:0 0 64px;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 22px}
+  .num{font-family:var(--disp); font-feature-settings:"tnum" 1; font-variant-numeric:tabular-nums}
+
+  header.top{ border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:20; }
+  .top-inner{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; padding:20px 0 16px; flex-wrap:wrap}
+  .brand .eyebrow{font-family:var(--disp); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--jun); font-weight:600}
+  .brand h1{font-family:var(--disp); font-weight:700; font-size:25px; margin:3px 0 4px; letter-spacing:-.01em}
+  .brand .sub{color:var(--muted); font-size:12.5px}
+  .legend{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .chip{display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:12.5px; background:#fff}
+  .chip b{font-family:var(--disp); font-weight:600}
+  .dot{width:9px; height:9px; border-radius:3px; display:inline-block}
+  .dot.may{background:var(--may)} .dot.jun{background:var(--jun)}
+  .chip .rng{color:var(--faint); font-size:11px}
+
+  section{margin-top:34px}
+  .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:14px}
+  .sec-head .idx{font-family:var(--disp); font-size:12px; color:var(--jun); font-weight:600; letter-spacing:.05em}
+  .sec-head h2{font-family:var(--disp); font-size:16px; font-weight:600; margin:0; letter-spacing:-.01em}
+  .sec-head .note{color:var(--faint); font-size:12px; margin-left:auto; text-align:right}
+
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .kpi{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px 16px 14px; position:relative; overflow:hidden}
+  .kpi .k-label{font-size:12px; color:var(--muted); font-weight:500}
+  .kpi .k-big{font-family:var(--disp); font-weight:700; font-size:29px; letter-spacing:-.02em; margin-top:6px; line-height:1.05}
+  .kpi .k-vnd{font-size:11.5px; color:var(--faint); margin-top:2px}
+  .kpi .k-prev{font-size:12px; color:var(--muted); margin-top:8px}
+  .kpi .k-prev b{font-family:var(--disp); color:var(--may); font-weight:600}
+  .delta{display:inline-flex; align-items:center; gap:4px; font-family:var(--disp); font-weight:600; font-size:12.5px; padding:3px 8px; border-radius:999px; position:absolute; top:14px; right:14px}
+  .delta.up{color:var(--up); background:#E6F5EE} .delta.down{color:var(--down); background:#FBE9E8}
+  .delta.flat{color:var(--muted); background:var(--line2)}
+  .sparkbar{display:flex; gap:5px; align-items:flex-end; height:26px; margin-top:12px}
+  .sparkbar i{flex:1; border-radius:3px 3px 0 0; display:block}
+
+  .grid{display:grid; gap:14px}
+  .g-2{grid-template-columns:1.35fr 1fr}
+  .g-2b{grid-template-columns:1fr 1fr}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:18px}
+  .panel h3{font-family:var(--disp); font-size:13.5px; font-weight:600; margin:0 0 2px}
+  .panel .psub{color:var(--faint); font-size:11.5px; margin-bottom:14px}
+
+  .prow{margin-bottom:13px}
+  .prow:last-child{margin-bottom:0}
+  .prow .lab{display:flex; justify-content:space-between; gap:10px; font-size:12.5px; margin-bottom:5px}
+  .prow .lab .nm{color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .prow .lab .cat{color:var(--faint); font-size:11px}
+  .prow .lab .vals{font-family:var(--disp); white-space:nowrap; flex-shrink:0}
+  .prow .lab .vals .jv{color:var(--jun); font-weight:600}
+  .prow .lab .vals .sep{color:var(--line); margin:0 5px}
+  .prow .lab .vals .mv{color:var(--may)}
+  .bars{position:relative}
+  .bar{height:8px; border-radius:5px; margin-bottom:3px}
+  .bar.b-may{background:var(--may); opacity:.55}
+  .bar.b-jun{background:var(--jun)}
+
+  .daily{display:flex; align-items:flex-end; gap:0; height:200px; padding-top:8px}
+  .dgroup{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px}
+  .dbars{display:flex; align-items:flex-end; gap:7px; height:100%; width:100%; justify-content:center}
+  .dbar{width:34px; border-radius:6px 6px 0 0; position:relative; transition:height .6s cubic-bezier(.2,.7,.2,1)}
+  .dbar.may{background:var(--may)} .dbar.jun{background:var(--jun)}
+  .dbar .v{position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-family:var(--disp); font-size:11px; font-weight:600; white-space:nowrap; color:var(--ink)}
+  .dlabel{font-size:11.5px; color:var(--muted); text-align:center}
+  .dlabel b{display:block; font-family:var(--disp); color:var(--ink); font-weight:600}
+
+  .linewrap{position:relative}
+  svg.chart{display:block; width:100%; height:auto}
+  .yax{font-size:10px; fill:var(--faint); font-family:var(--disp)}
+  .xax{font-size:9.5px; fill:var(--faint); font-family:var(--disp)}
+
+  .tstats{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  .tstat{border:1px solid var(--line); border-radius:11px; padding:12px 13px}
+  .tstat .tl{font-size:11.5px; color:var(--muted)}
+  .tstat .tv{font-family:var(--disp); font-size:20px; font-weight:700; margin-top:3px}
+  .tstat .td{font-family:var(--disp); font-size:11.5px; font-weight:600; margin-top:3px}
+  .td.up{color:var(--up)} .td.down{color:var(--down)} .td.flat{color:var(--muted)}
+
+  .ls-banner{display:flex; gap:20px; align-items:center; flex-wrap:wrap; background:linear-gradient(100deg,#fff, #FFF6F2); border:1px solid var(--jun-soft)}
+  .ls-banner .donut{flex-shrink:0}
+  .ls-banner .ls-txt{flex:1; min-width:220px}
+  .ls-banner .ls-big{font-family:var(--disp); font-size:30px; font-weight:700; letter-spacing:-.02em}
+  .ls-banner .ls-share{color:var(--jun); font-weight:600; font-family:var(--disp)}
+  .ls-twin{display:flex; gap:26px; flex-shrink:0}
+  .ls-twin .tw{text-align:center}
+  .ls-twin .tw .tk{font-size:11px; letter-spacing:.06em; font-family:var(--disp); font-weight:600}
+  .ls-twin .tw.may .tk{color:var(--may)} .ls-twin .tw.jun .tk{color:var(--jun)}
+  .ls-twin .tw .tg{font-family:var(--disp); font-size:27px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-top:3px}
+  .ls-twin .tw .ts{font-size:11px; color:var(--faint)}
+  .ls-twin .tw .dl{font-family:var(--disp); font-size:12px; font-weight:600; margin-top:2px}
+  .ls-legend{display:flex; flex-direction:column; gap:9px; min-width:170px}
+  .ls-leg-row{display:flex; align-items:center; gap:9px; font-size:12.5px}
+  .ls-leg-row .sw{width:11px; height:11px; border-radius:3px; flex-shrink:0}
+  .ls-leg-row .lt{flex:1}
+  .ls-leg-row .lg{font-family:var(--disp); font-weight:600}
+  .ls-leg-row .lp{color:var(--faint); font-size:11px; width:42px; text-align:right}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th{text-align:left; font-family:var(--disp); font-weight:600; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); padding:0 10px 9px; border-bottom:1px solid var(--line)}
+  td{padding:10px; border-bottom:1px solid var(--line2)}
+  tr:last-child td{border-bottom:0}
+  td.r,th.r{text-align:right}
+  .tag{display:inline-block; font-family:var(--disp); font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:999px}
+  td.snm{font-family:var(--body); color:var(--ink); line-height:1.3}
+  .tag.KOL{background:#EAF1F2; color:var(--may)} .tag.Seller{background:#FBE1D8; color:#C0461F} .tag.OA{background:#F1ECF7; color:#6B4E9E}
+
+  .callout{display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-left:3px solid var(--jun); border-radius:10px; padding:12px 14px; font-size:12.5px; color:#3a4049}
+  .callout b{color:var(--ink)}
+
+  footer{margin-top:40px; padding-top:18px; border-top:1px solid var(--line); color:var(--faint); font-size:11.5px}
+  footer b{color:var(--muted)}
+
+  @media (max-width:880px){ .kpis{grid-template-columns:repeat(2,1fr)} .g-2,.g-2b{grid-template-columns:1fr} }
+  @media (max-width:520px){ .kpis{grid-template-columns:1fr} .dbar{width:24px} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+  :focus-visible{outline:2px solid var(--jun); outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <div class="eyebrow">Shopee VN · Performance Review</div>
+      <h1>Simplus Official Store</h1>
+      <div class="sub">Shop ID 497364265 · Two-campaign comparison · currency: USD</div>
+    </div>
+    <div class="legend">
+      <span class="chip"><span class="dot may"></span><b>5.5</b><span class="rng">04&ndash;05 May</span></span>
+      <span class="chip"><span class="dot jun"></span><b>6.6</b><span class="rng">05&ndash;06 Jun</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <span class="idx">01</span><h2>Sales overview</h2>
+      <span class="note">% = change of 6.6 vs 5.5 · same 2-day window</span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">02</span><h2>Daily GMV</h2>
+      <span class="note">GMV per day · USD</span></div>
+    <div class="grid g-2">
+      <div class="panel">
+        <h3>Four campaign days</h3>
+        <div class="psub">Volume concentrates on the main sale day (05 May &amp; 06 Jun)</div>
+        <div class="daily" id="daily"></div>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+        <div class="callout"><span>&#128200;</span><div><b>6.6 was bigger but more uneven.</b> The main sale day 06 Jun hit <b>$74.7K</b> &mdash; about 2.4&times; the prior day, whereas 5.5 was spread more evenly ($38.4K &rarr; $55.9K).</div></div>
+        <div class="callout" style="border-left-color:var(--may)"><span>&#129534;</span><div><b>AOV dipped slightly.</b> Value per order fell from <b>$14.88</b> to <b>$14.47</b> (&minus;2.8%) &mdash; growth came from <b>order &amp; unit volume</b>, not basket size.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">03</span><h2>Store traffic</h2>
+      <span class="note">Main sale day only: 05 May vs 06 Jun</span></div>
+    <div class="grid g-2">
+      <div class="panel linewrap">
+        <h3>Page views by hour</h3>
+        <div class="psub">Two peaks: midnight launch &amp; 9pm flash sale</div>
+        <div id="linechart"></div>
+      </div>
+      <div class="panel">
+        <h3>Funnel metrics</h3>
+        <div class="psub">Main sale day comparison</div>
+        <div class="tstats" id="tstats"></div>
+        <div class="callout" style="margin-top:13px;border-left-color:var(--up)"><span>&#9989;</span><div><b>Traffic quality improved:</b> bounce rate dropped from 19.2% to 13.4%. Note that <b>new followers</b> fell sharply (680 &rarr; 108).</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">04</span><h2>Category mix</h2>
+      <span class="note">GMV by L2 category · USD</span></div>
+    <div class="panel">
+      <div class="grid g-2b">
+        <div id="cat-left"></div>
+        <div id="cat-right"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">05</span><h2>Top products (by 6.6 GMV)</h2>
+      <span class="note">Solid bar = 6.6 · faded bar = 5.5</span></div>
+    <div class="panel" id="products"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">06</span><h2>Livestream contribution</h2>
+      <span class="note">Direct livestream GMV · 5.5 vs 6.6</span></div>
+    <div class="panel ls-banner">
+      <div class="ls-twin" id="ls-twin"></div>
+      <div class="ls-txt">
+        <div style="font-size:12px;color:var(--muted)">Direct livestream GMV</div>
+        <div style="font-size:14px;color:var(--ink);margin-top:6px;line-height:1.45">Once <b>Di&#7879;p L&#234;</b>'s 04 Jun session (<b>$25.4K</b>) is counted, June livestream <b>overtakes May (+43%)</b> &mdash; led by KOLs (<b>+34%</b>) plus a new Official-Account channel.</div>
+        <div style="font-size:11.5px;color:var(--faint);margin-top:8px">In-window share of store GMV (aligned days only): <span class="num">56.0%</span> &rarr; <span class="num">47.6%</span>.</div>
+      </div>
+    </div>
+    <div class="grid g-2b" style="margin-top:14px">
+      <div class="panel">
+        <h3>GMV by streamer type</h3>
+        <div class="psub">Solid = 6.6 · faded = 5.5</div>
+        <div id="ls-types"></div>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+        <div class="callout"><span>&#128081;</span><div><b>Di&#7879;p L&#234; anchors both campaigns.</b> $24.0K in 5.5 and $25.4K in 6.6 &mdash; once her 04 Jun session is counted, KOL GMV actually <b>rose +34%</b>. <b>V&#245; H&#224; Linh</b> adds a fresh $17.2K in 6.6.</div></div>
+        <div class="callout" style="border-left-color:#6B4E9E"><span>&#128250;</span><div><b>Official Account scaled up.</b> OA livestream jumped from <b>$0.5K</b> to <b>$10.1K</b> &mdash; a new channel that offset part of the KOL drop.</div></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>Top streamers by GMV &mdash; 5.5 vs 6.6</h3>
+      <div class="psub">Named per Sheet 1 · Seller/OA shown by ID · ranked by combined GMV</div>
+      <table id="streamers"><thead><tr><th>KOL / Streamer</th><th>Type</th><th class="r">6.6 GMV</th><th class="r">5.5 GMV</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <footer>
+    <b>Data sources:</b> Shopee BI exports &mdash; Sales Monitor, Traffic Overview, Product Ranking, BIBD Livestream Session-Level &times;2 (provided by user).<br>
+    <b>Reconciliation notes:</b> Sales &amp; Product Ranking cover a 2-day window (04&ndash;05 May vs 05&ndash;06 Jun); Traffic has only one main sale day per campaign (05 May vs 06 Jun). June livestream now spans 04&ndash;06 Jun after adding Di&#7879;p L&#234;'s 04 Jun session ($25.4K), so livestream-vs-store share is shown using in-window (aligned) days only. Some streamer IDs host different KOLs across days, so the displayed name reflects the latest-period label. All monetary values shown in USD using the FX rate in the source files.
+  </footer>
+</main>
+
+<script>
+const D = {"products": [{"name": "Simplus Bàn ủi hơi nước cầm tay gấp gọn tiện lợi Tay cầm gấp gọn 90° 1", "cat": "Irons & Steamers", "jun": 17008.0, "may": 14638.0, "jun_units": 1484, "jun_pv": 18712}, {"name": "Simplus Nồi Chiên Không Dầu Dung Tích 4L/5L lớn chiên nướng đa năng kh", "cat": "Air Fryers", "jun": 6078.0, "may": 11080.0, "jun_units": 323, "jun_pv": 7384}, {"name": "Simplus Máy Xay Thịt 2L Cối Thủy Tinh 420 Lưỡi Dao Thép Không Gỉ DDJR0", "cat": "Food Processors & Meat Grinders", "jun": 4234.0, "may": 2745.0, "jun_units": 449, "jun_pv": 6623}, {"name": "Simplus Nồi Lẩu Điện Đa Năng Dung tích 1.5L/2L DZGH002/009 - Bảo Hành ", "cat": "Multi-function Cookers", "jun": 3780.0, "may": 2135.0, "jun_units": 399, "jun_pv": 7216}, {"name": "Simplus Máy xay cầm tay Cốc Đi Kèm Uống Trực Tiếp 400ML ZZJH008 - Bảo ", "cat": "Juicers, Blenders & Soya Bean Machines", "jun": 3719.0, "may": 3260.0, "jun_units": 338, "jun_pv": 5807}, {"name": "[VHL x Simplus] Bàn Ủi Cầm Tay Công Suất Dung Tích Hộc Nước 210mL GTJH", "cat": "Irons & Steamers", "jun": 2776.0, "may": 38.0, "jun_units": 283, "jun_pv": 3128}, {"name": "Simplus Bàn ủi hơi nước đứng Là đứng là nằm 2 trong 1, Bảo hành 1 năm ", "cat": "Irons & Steamers", "jun": 2661.0, "may": 4217.0, "jun_units": 134, "jun_pv": 3172}, {"name": "Simplus Bàn Ủi Hơi Nước Cầm Tay 2 Trong 1 Ủi Ướt Và Ủi Khô GTJH022 - V", "cat": "Irons & Steamers", "jun": 2554.0, "may": 72.0, "jun_units": 225, "jun_pv": 2681}, {"name": "Simplus Máy Xay Sinh Tố Đa Năng LLJH004 Dung Tích 600mL - Bảo Hành 1 ", "cat": "Juicers, Blenders & Soya Bean Machines", "jun": 2438.0, "may": 1285.0, "jun_units": 202, "jun_pv": 4781}, {"name": "Simplus Máy Xay Sinh Tố Đa Chức Năng Dung Tích 1.25L LLJH005 - Bảo Hàn", "cat": "Juicers, Blenders & Soya Bean Machines", "jun": 2308.0, "may": 3062.0, "jun_units": 112, "jun_pv": 2583}, {"name": "Simplus Nồi chiên không dầu 5L Sức chứa cho cả gia đình, Thiết kế nhỏ ", "cat": "Air Fryers", "jun": 2090.0, "may": 292.0, "jun_units": 79, "jun_pv": 1946}, {"name": "Simplus Máy làm sữa hạt 1000ML Máy xay đa năng Làm nước ép súp bí đỏ X", "cat": "Juicers, Blenders & Soya Bean Machines", "jun": 1925.0, "may": 3790.0, "jun_units": 81, "jun_pv": 1724}, {"name": "Simplus Lược Điện Tạo Kiểu Sấy Khô Đa Năng RFSH002 - Bảo Hành 1 Năm 1 ", "cat": "Hair Tools", "jun": 1904.0, "may": 975.0, "jun_units": 197, "jun_pv": 477}, {"name": "Simplus Nồi áp suất  Lồng nồi chống dính  Nấu nhanh áp suất cao 70kpa ", "cat": "Pressure Cookers", "jun": 1896.0, "may": 250.0, "jun_units": 65, "jun_pv": 11}, {"name": "Simplus Quạt Đứng Và Để Bàn 2 Trong 1 Cánh Quạt 2 Lớp Tiết kiệm năng l", "cat": "USB & Mobile Fans", "jun": 1793.0, "may": 900.0, "jun_units": 112, "jun_pv": 327}], "categories": [{"cat": "Kitchen Appliances", "may": 50416.0, "jun": 48920.0}, {"cat": "Small Household Appliances", "may": 35143.0, "jun": 42578.0}, {"cat": "Beauty Tools", "may": 5219.0, "jun": 8435.0}, {"cat": "Large Household Appliances", "may": 837.0, "jun": 2288.0}, {"cat": "Accessories", "may": 1743.0, "jun": 2071.0}, {"cat": "Kitchenware", "may": 257.0, "jun": 513.0}, {"cat": "Personal Care", "may": 330.0, "jun": 223.0}, {"cat": "Pet Grooming", "may": 214.0, "jun": 188.0}], "traffic_hourly": {"may": [{"h": 0, "pv": 14033.0, "visitors": 4301.0, "clicks": 20658.0}, {"h": 1, "pv": 3771.0, "visitors": 1168.0, "clicks": 5117.0}, {"h": 2, "pv": 1415.0, "visitors": 440.0, "clicks": 2023.0}, {"h": 3, "pv": 934.0, "visitors": 265.0, "clicks": 1358.0}, {"h": 4, "pv": 703.0, "visitors": 236.0, "clicks": 999.0}, {"h": 5, "pv": 1188.0, "visitors": 459.0, "clicks": 1574.0}, {"h": 6, "pv": 2491.0, "visitors": 894.0, "clicks": 3325.0}, {"h": 7, "pv": 3023.0, "visitors": 1085.0, "clicks": 3990.0}, {"h": 8, "pv": 3773.0, "visitors": 1349.0, "clicks": 5348.0}, {"h": 9, "pv": 4351.0, "visitors": 1437.0, "clicks": 6275.0}, {"h": 10, "pv": 4598.0, "visitors": 1687.0, "clicks": 7009.0}, {"h": 11, "pv": 4432.0, "visitors": 1600.0, "clicks": 6607.0}, {"h": 12, "pv": 5781.0, "visitors": 1893.0, "clicks": 8173.0}, {"h": 13, "pv": 4150.0, "visitors": 1505.0, "clicks": 5860.0}, {"h": 14, "pv": 3951.0, "visitors": 1541.0, "clicks": 6020.0}, {"h": 15, "pv": 3122.0, "visitors": 1227.0, "clicks": 4666.0}, {"h": 16, "pv": 2549.0, "visitors": 1031.0, "clicks": 3804.0}, {"h": 17, "pv": 2617.0, "visitors": 1017.0, "clicks": 3783.0}, {"h": 18, "pv": 2883.0, "visitors": 1095.0, "clicks": 4307.0}, {"h": 19, "pv": 3360.0, "visitors": 1296.0, "clicks": 4925.0}, {"h": 20, "pv": 4968.0, "visitors": 1828.0, "clicks": 7329.0}, {"h": 21, "pv": 10276.0, "visitors": 4844.0, "clicks": 13011.0}, {"h": 22, "pv": 5842.0, "visitors": 2048.0, "clicks": 8045.0}, {"h": 23, "pv": 3683.0, "visitors": 1186.0, "clicks": 5330.0}], "jun": [{"h": 0, "pv": 15754.0, "visitors": 4923.0, "clicks": 23746.0}, {"h": 1, "pv": 4169.0, "visitors": 1271.0, "clicks": 6303.0}, {"h": 2, "pv": 1376.0, "visitors": 434.0, "clicks": 2023.0}, {"h": 3, "pv": 670.0, "visitors": 224.0, "clicks": 977.0}, {"h": 4, "pv": 555.0, "visitors": 193.0, "clicks": 753.0}, {"h": 5, "pv": 968.0, "visitors": 340.0, "clicks": 1299.0}, {"h": 6, "pv": 1681.0, "visitors": 632.0, "clicks": 2425.0}, {"h": 7, "pv": 2580.0, "visitors": 915.0, "clicks": 3374.0}, {"h": 8, "pv": 2965.0, "visitors": 1090.0, "clicks": 4114.0}, {"h": 9, "pv": 3787.0, "visitors": 1323.0, "clicks": 5394.0}, {"h": 10, "pv": 4344.0, "visitors": 1487.0, "clicks": 6806.0}, {"h": 11, "pv": 4340.0, "visitors": 1670.0, "clicks": 6336.0}, {"h": 12, "pv": 4219.0, "visitors": 1503.0, "clicks": 6022.0}, {"h": 13, "pv": 3906.0, "visitors": 1326.0, "clicks": 5563.0}, {"h": 14, "pv": 3827.0, "visitors": 1403.0, "clicks": 5889.0}, {"h": 15, "pv": 3108.0, "visitors": 1136.0, "clicks": 4571.0}, {"h": 16, "pv": 2758.0, "visitors": 1063.0, "clicks": 3810.0}, {"h": 17, "pv": 2344.0, "visitors": 840.0, "clicks": 3618.0}, {"h": 18, "pv": 2370.0, "visitors": 892.0, "clicks": 3076.0}, {"h": 19, "pv": 2899.0, "visitors": 1078.0, "clicks": 3806.0}, {"h": 20, "pv": 6564.0, "visitors": 2035.0, "clicks": 8510.0}, {"h": 21, "pv": 21717.0, "visitors": 9404.0, "clicks": 22643.0}, {"h": 22, "pv": 7310.0, "visitors": 2507.0, "clicks": 9987.0}, {"h": 23, "pv": 4539.0, "visitors": 1520.0, "clicks": 6247.0}]}, "livestream": [{"type": "KOL", "sessions": 26, "orders": 1818, "gmv": 26132.0, "items": 1866}, {"type": "OA", "sessions": 5, "orders": 1056, "gmv": 10092.0, "items": 1237}, {"type": "Seller", "sessions": 14, "orders": 953, "gmv": 14027.0, "items": 1094}], "ls_total": {"gmv": 75689.0, "orders": 5592, "sessions": 46}, "top_streamers": [{"id": "16232519", "name": "Võ Hà Linh", "type": "KOL", "gmv": 17240.0, "orders": 1092}, {"id": "497383843", "name": "#497383843", "type": "Seller", "gmv": 13002.0, "orders": 891}, {"id": "1756170", "name": "#1756170", "type": "OA", "gmv": 10092.0, "orders": 1056}, {"id": "1382362517", "name": "Tuấn Dương (12H) x Guest / Lucie", "type": "KOL", "gmv": 3365.0, "orders": 296}, {"id": "1361838348", "name": "MinhTú (14H) x Guest", "type": "KOL", "gmv": 3349.0, "orders": 271}, {"id": "584870092", "name": "#584870092", "type": "Seller", "gmv": 792.0, "orders": 47}, {"id": "1427686623", "name": "Thúy Ngân (6H) x Quỳnh Lý (6H)", "type": "KOL", "gmv": 549.0, "orders": 33}, {"id": "1538159342", "name": "#1538159342", "type": "KOL", "gmv": 450.0, "orders": 38}], "ls_type_compare": [{"type": "KOL", "may": 38436.0, "jun": 51569.0}, {"type": "Seller", "may": 13838.0, "jun": 14027.0}, {"type": "OA", "may": 526.0, "jun": 10092.0}], "ls_may": {"gmv": 52800.0, "orders": 3652, "sessions": 46}, "ls_share": {"may": 56.0, "jun": 47.6}, "ls_streamers": [{"name": "Diệp Lê (12H) x Guest", "type": "KOL", "may": 23997.0, "jun": 25437.0}, {"name": "Simplus Official Store", "type": "Seller", "may": 11391.0, "jun": 13002.0}, {"name": "Võ Hà Linh", "type": "KOL", "may": 0, "jun": 17240.0}, {"name": "#1756170", "type": "OA", "may": 507.0, "jun": 10092.0}, {"name": "Tuấn Dương (12H) x Guest", "type": "KOL", "may": 3393.0, "jun": 3365.0}, {"name": "MinhTú (14H) x Guest", "type": "KOL", "may": 2869.0, "jun": 3349.0}, {"name": "PewPew (6H)", "type": "KOL", "may": 4405.0, "jun": 0}, {"name": "Sam (14H) x Guest", "type": "KOL", "may": 2932.0, "jun": 0}]};
+
+const fmtUSD = n => '$'+Math.round(n).toLocaleString('en-US');
+const fmtK = n => n>=1000 ? '$'+(n/1000).toFixed(n>=10000?0:1)+'K' : '$'+Math.round(n);
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+const pct = (a,b)=> a? ((b-a)/a*100):0;
+const cls = p => p>0.5?'up':(p<-0.5?'down':'flat');
+const arrow = p => p>0.5?'\u25B2':(p<-0.5?'\u25BC':'\u25A0');
+const sign = p => (p>0?'+':'')+p.toFixed(1)+'%';
+
+const KPI=[
+  {l:'GMV (Revenue)', may:94345.14, jun:105475.04, vnd:'\u20AB2.49B \u2192 \u20AB2.78B', big:fmtUSD, money:1},
+  {l:'Orders', may:6341, jun:7288, big:fmtN},
+  {l:'Units sold', may:6650, jun:8316, big:fmtN},
+  {l:'AOV (rev/order)', may:14.88, jun:14.47, big:v=>'$'+v.toFixed(2), inv:1},
+];
+document.getElementById('kpis').innerHTML = KPI.map(k=>{
+  const p=pct(k.may,k.jun), c=cls(p);
+  const mx=Math.max(k.may,k.jun);
+  const bm=Math.round(k.may/mx*100), bj=Math.round(k.jun/mx*100);
+  return '<div class="kpi">'+
+    '<div class="delta '+c+'">'+arrow(p)+' '+sign(p)+'</div>'+
+    '<div class="k-label">'+k.l+'</div>'+
+    '<div class="k-big num">'+k.big(k.jun)+'</div>'+
+    (k.vnd?'<div class="k-vnd num">'+k.vnd+'</div>':'')+
+    '<div class="sparkbar">'+
+      '<i style="height:'+bm+'%;background:var(--may);opacity:.55"></i>'+
+      '<i style="height:'+bj+'%;background:var(--jun)"></i>'+
+    '</div>'+
+    '<div class="k-prev">5.5: <b class="num">'+k.big(k.may)+'</b></div>'+
+  '</div>';
+}).join('');
+
+const DAILY=[
+  {d:'04 May', s:'5.5', v:38444.82, c:'may'},
+  {d:'05 May', s:'5.5 \u00B7sale', v:55900.32, c:'may'},
+  {d:'05 Jun', s:'6.6', v:30788.94, c:'jun'},
+  {d:'06 Jun', s:'6.6 \u00B7sale', v:74686.10, c:'jun'},
+];
+(function(){
+  const mx=Math.max.apply(null,DAILY.map(d=>d.v));
+  document.getElementById('daily').innerHTML = DAILY.map(d=>
+    '<div class="dgroup"><div class="dbars">'+
+      '<div class="dbar '+d.c+'" style="height:'+(d.v/mx*100).toFixed(1)+'%">'+
+        '<span class="v num">'+fmtK(d.v)+'</span></div>'+
+    '</div><div class="dlabel"><b class="num">'+d.d+'</b>'+d.s+'</div></div>').join('');
+})();
+
+(function(){
+  const may=D.traffic_hourly.may, jun=D.traffic_hourly.jun;
+  const W=560,H=240, pL=42,pR=12,pT=12,pB=24;
+  const iw=W-pL-pR, ih=H-pT-pB;
+  const mx=Math.max.apply(null,may.map(d=>d.pv).concat(jun.map(d=>d.pv)));
+  const X=h=>pL+ h/23*iw;
+  const Y=v=>pT+ ih-(v/mx)*ih;
+  const path=arr=>arr.map((d,i)=>(i?'L':'M')+X(d.h).toFixed(1)+' '+Y(d.pv).toFixed(1)).join(' ');
+  const area=arr=>path(arr)+' L'+X(23).toFixed(1)+' '+(pT+ih)+' L'+pL+' '+(pT+ih)+' Z';
+  let grid='';
+  for(let g=0; g<=4; g++){const v=mx*g/4, y=Y(v);
+    grid+='<line x1="'+pL+'" y1="'+y.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+y.toFixed(1)+'" stroke="var(--line2)"/>';
+    grid+='<text class="yax" x="'+(pL-6)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+(v>=1000?(v/1000).toFixed(0)+'K':v.toFixed(0))+'</text>';}
+  let xl='';
+  [0,3,6,9,12,15,18,21,23].forEach(h=>{xl+='<text class="xax" x="'+X(h).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+h+'h</text>';});
+  document.getElementById('linechart').innerHTML=
+  '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Page views by hour">'+
+    grid+xl+
+    '<path d="'+area(may)+'" fill="var(--may)" opacity=".08"/>'+
+    '<path d="'+area(jun)+'" fill="var(--jun)" opacity=".10"/>'+
+    '<path d="'+path(may)+'" fill="none" stroke="var(--may)" stroke-width="2" stroke-linejoin="round"/>'+
+    '<path d="'+path(jun)+'" fill="none" stroke="var(--jun)" stroke-width="2.4" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(0)+'" cy="'+Y(may[0].pv).toFixed(1)+'" r="2.6" fill="var(--may)"/>'+
+    '<circle cx="'+X(21)+'" cy="'+Y(jun[21].pv).toFixed(1)+'" r="3" fill="var(--jun)"/>'+
+    '<text x="'+(X(21)-4)+'" y="'+(Y(jun[21].pv)-7)+'" text-anchor="end" class="num" font-size="11" font-weight="700" fill="var(--jun)">9pm \u00B7 21.7K</text>'+
+  '</svg>';
+})();
+
+const TS=[
+  {l:'Page Views', may:97894, jun:108750},
+  {l:'Visitors', may:28998, jun:32230},
+  {l:'Bounce Rate', may:19.15, jun:13.40, suf:'%', inv:1, dec:1},
+  {l:'New Followers', may:680, jun:108},
+];
+document.getElementById('tstats').innerHTML=TS.map(t=>{
+  let p=pct(t.may,t.jun); const good = t.inv? -p : p; const c=(good>0.5?'up':good<-0.5?'down':'flat');
+  const val = t.suf? t.jun.toFixed(t.dec||0)+t.suf : fmtN(t.jun);
+  const dtxt = t.inv && p<0 ? sign(p)+' (better)' : sign(p);
+  return '<div class="tstat"><div class="tl">'+t.l+'</div><div class="tv num">'+val+'</div><div class="td '+c+' num">'+arrow(t.inv?-p:p)+' '+dtxt+'</div></div>';
+}).join('');
+
+(function(){
+  const cats=D.categories, mx=Math.max.apply(null,cats.map(c=>Math.max(c.may,c.jun)));
+  const half=Math.ceil(cats.length/2);
+  const render=arr=>arr.map(c=>{
+    return '<div class="prow"><div class="lab"><span class="nm">'+c.cat+'</span>'+
+      '<span class="vals"><span class="jv num">'+fmtK(c.jun)+'</span><span class="sep">/</span><span class="mv num">'+fmtK(c.may)+'</span></span></div>'+
+      '<div class="bar b-jun" style="width:'+(c.jun/mx*100).toFixed(1)+'%"></div>'+
+      '<div class="bar b-may" style="width:'+(c.may/mx*100).toFixed(1)+'%"></div></div>';}).join('');
+  document.getElementById('cat-left').innerHTML=render(cats.slice(0,half));
+  document.getElementById('cat-right').innerHTML=render(cats.slice(half));
+})();
+
+(function(){
+  const ps=D.products, mx=Math.max.apply(null,ps.map(p=>Math.max(p.jun,p.may)));
+  document.getElementById('products').innerHTML=ps.map(p=>{
+    const ch=pct(p.may,p.jun), c=cls(ch);
+    const nm=p.name.replace(/^Simplus\s*/,'').replace(/\[VHL x Simplus\]\s*/,'[VHL] ');
+    return '<div class="prow"><div class="lab">'+
+        '<span class="nm" title="'+p.name.replace(/"/g,'&quot;')+'">'+nm+'<span class="cat"> \u00B7 '+p.cat+'</span></span>'+
+        '<span class="vals"><span class="jv num">'+fmtK(p.jun)+'</span><span class="sep">/</span><span class="mv num">'+fmtK(p.may)+'</span>'+
+        '<span class="delta '+c+'" style="position:static;margin-left:8px;padding:1px 7px;font-size:11px">'+arrow(ch)+' '+(Math.abs(ch)>999?'new':sign(ch))+'</span></span></div>'+
+      '<div class="bar b-jun" style="width:'+(p.jun/mx*100).toFixed(1)+'%"></div>'+
+      '<div class="bar b-may" style="width:'+(p.may/mx*100).toFixed(1)+'%"></div></div>';}).join('');
+})();
+
+(function(){
+  // twin totals banner
+  const M=D.ls_may, J=D.ls_total, p=pct(M.gmv,J.gmv), c=cls(p);
+  document.getElementById('ls-twin').innerHTML=
+    '<div class="tw may"><div class="tk">5.5</div><div class="tg num">'+fmtK(M.gmv)+'</div>'+
+      '<div class="ts num">'+M.sessions+' sessions</div></div>'+
+    '<div class="tw jun"><div class="tk">6.6</div><div class="tg num">'+fmtK(J.gmv)+'</div>'+
+      '<div class="dl '+c+'" style="color:var(--'+(p>0?'up':'down')+')">'+arrow(p)+' '+sign(p)+'</div></div>';
+
+  // GMV by streamer type — paired bars
+  const T=D.ls_type_compare, mx=Math.max.apply(null,T.map(t=>Math.max(t.may,t.jun)));
+  document.getElementById('ls-types').innerHTML=T.map(t=>{
+    const pp=pct(t.may,t.jun), cc=cls(pp);
+    return '<div class="prow"><div class="lab"><span class="nm">'+t.type+'</span>'+
+      '<span class="vals"><span class="jv num">'+fmtK(t.jun)+'</span><span class="sep">/</span><span class="mv num">'+fmtK(t.may)+'</span>'+
+      '<span class="delta '+cc+'" style="position:static;margin-left:8px;padding:1px 7px;font-size:11px">'+arrow(pp)+' '+(t.may<1?'new':sign(pp))+'</span></span></div>'+
+      '<div class="bar b-jun" style="width:'+(t.jun/mx*100).toFixed(1)+'%"></div>'+
+      '<div class="bar b-may" style="width:'+(t.may/mx*100).toFixed(1)+'%"></div></div>';}).join('');
+
+  // top streamers cross-period table
+  document.querySelector('#streamers tbody').innerHTML=D.ls_streamers.map(s=>{
+    let st,sc;
+    if(s.may<1){st='New in 6.6'; sc='up'} else if(s.jun<1){st='Only 5.5'; sc='down'}
+    else {const dp=pct(s.may,s.jun); st=arrow(dp)+' '+sign(dp); sc=cls(dp);}
+    return '<tr><td class="snm">'+s.name+'</td><td><span class="tag '+s.type+'">'+s.type+'</span></td>'+
+      '<td class="r num" style="color:var(--jun);font-weight:600">'+(s.jun<1?'&ndash;':fmtK(s.jun))+'</td>'+
+      '<td class="r num" style="color:var(--may)">'+(s.may<1?'&ndash;':fmtK(s.may))+'</td>'+
+      '<td><span class="td '+sc+' num" style="font-size:11.5px">'+st+'</span></td></tr>';}).join('');
+})();
+</script>
+</body>
+</html>
